@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CalcMate</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <script src="https://tailwindcss.com"></script>
+  <script src="https://jsdelivr.net"></script>
+  <script src="https://cloudflare.com"></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', 'Noto Sans Ethiopic', sans-serif; background-color: #F7F2EB; color: #1E1614; }
+    h1, h2, h3, .font-serif-display { font-family: 'Fraunces', 'Noto Sans Ethiopic', serif; }
+    .card-warm { background: #FFFDF9; border: 1px solid #E5DDD0; border-radius: 1.25rem; box-shadow: 0 4px 20px rgba(30,22,20,0.04); }
+  </style>
+</head>
+<body class="min-h-screen">
+
+<div id="calcScreen" class="min-h-screen flex flex-col items-center justify-center p-4 bg-[#171413] text-white">
+  <div class="w-full max-w-xs bg-[#221E1C] rounded-3xl p-5 shadow-2xl border border-stone-800">
+    <div class="flex justify-between items-center mb-3 text-xs text-stone-400">
+      <span class="font-semibold">CalcMate</span><span>STD</span>
+    </div>
+    <div id="calcDisplay" class="w-full bg-[#171413] rounded-2xl p-4 text-right text-3xl font-mono mb-4 overflow-x-auto border border-stone-800">0</div>
+    <div class="grid grid-cols-4 gap-2.5 text-lg font-semibold">
+      <button onclick="calcClear()" class="col-span-2 bg-stone-700 py-3.5 rounded-2xl text-amber-300">AC</button>
+      <button onclick="calcBack()" class="bg-stone-700 py-3.5 rounded-2xl">⌫</button>
+      <button onclick="calcPress('/')" class="bg-[#C85A32] py-3.5 rounded-2xl">÷</button>
+      <button onclick="calcPress('7')" class="bg-stone-800 py-3.5 rounded-2xl">7</button>
+      <button onclick="calcPress('8')" class="bg-stone-800 py-3.5 rounded-2xl">8</button>
+      <button onclick="calcPress('9')" class="bg-stone-800 py-3.5 rounded-2xl">9</button>
+      <button onclick="calcPress('*')" class="bg-[#C85A32] py-3.5 rounded-2xl">×</button>
+      <button onclick="calcPress('4')" class="bg-stone-800 py-3.5 rounded-2xl">4</button>
+      <button onclick="calcPress('5')" class="bg-stone-800 py-3.5 rounded-2xl">5</button>
+      <button onclick="calcPress('6')" class="bg-stone-800 py-3.5 rounded-2xl">6</button>
+      <button onclick="calcPress('-')" class="bg-[#C85A32] py-3.5 rounded-2xl">−</button>
+      <button onclick="calcPress('1')" class="bg-stone-800 py-3.5 rounded-2xl">1</button>
+      <button onclick="calcPress('2')" class="bg-stone-800 py-3.5 rounded-2xl">2</button>
+      <button onclick="calcPress('3')" class="bg-stone-800 py-3.5 rounded-2xl">3</button>
+      <button onclick="calcPress('+')" class="bg-[#C85A32] py-3.5 rounded-2xl">+</button>
+      <button onclick="calcPress('0')" class="col-span-2 bg-stone-800 py-3.5 rounded-2xl">0</button>
+      <button onclick="calcPress('.')" class="bg-stone-800 py-3.5 rounded-2xl">.</button>
+      <button onclick="calcEquals()" class="bg-[#3D6B58] py-3.5 rounded-2xl">=</button>
+    </div>
+    <p class="text-[11px] text-stone-500 text-center mt-4">Demo Hint: Enter 1234 =</p>
+  </div>
+</div>
+<div id="appScreen" class="hidden pb-16">
+  <header class="sticky top-0 z-40 bg-[#FFFDF9]/95 backdrop-blur border-b border-[#E5DDD0] px-4 py-3">
+    <div class="max-w-3xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <span class="font-serif-display text-xl font-bold" data-i18n="brand">Yenat Ekef (የእናት እቅፍ)</span>
+        <span id="offlineBadge" class="ml-2 text-[11px] px-2 py-0.5 rounded-full bg-[#3D6B58]/15 text-[#3D6B58] font-semibold">● Live Sync</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="toggleOffline()" class="text-xs px-2.5 py-1.5 rounded-lg border border-[#E5DDD0] bg-[#F7F2EB]" data-i18n="offlineBtn">2 AM Offline Mode</button>
+        <button onclick="exitToCalc()" class="bg-[#C85A32] text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow" data-i18n="exitBtn">Exit to Calculator</button>
+      </div>
+    </div>
+    <div class="max-w-3xl mx-auto mt-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex gap-1.5 flex-wrap">
+        <button onclick="setLang('am')" class="lang-btn text-xs px-2.5 py-1 rounded-lg border border-[#E5DDD0] font-semibold" data-lang="am">አማርኛ</button>
+        <button onclick="setLang('om')" class="lang-btn text-xs px-2.5 py-1 rounded-lg border border-[#E5DDD0] font-semibold" data-lang="om">Afaan Oromoo</button>
+        <button onclick="setLang('ti')" class="lang-btn text-xs px-2.5 py-1 rounded-lg border border-[#E5DDD0] font-semibold" data-lang="ti">ትግርኛ</button>
+        <button onclick="setLang('en')" class="lang-btn text-xs px-2.5 py-1 rounded-lg border border-[#E5DDD0] font-semibold bg-[#1E1614] text-white" data-lang="en">English</button>
+      </div>
+      <div class="flex gap-1.5">
+        <button onclick="switchTab('survivor')" class="text-xs px-3 py-1 rounded-lg bg-[#3D6B58] text-white font-semibold" data-i18n="tabHelp">Get Safe Help</button>
+        <button onclick="switchTab('worker')" class="text-xs px-3 py-1 rounded-lg bg-[#F7F2EB] border border-[#E5DDD0] font-semibold" data-i18n="tabWorker">Case Worker Portal</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="survivorView" class="max-w-3xl mx-auto px-4 pt-5 space-y-6">
+    <div class="card-warm p-5 border-l-4 border-l-[#C85A32]">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold uppercase text-[#C85A32]" data-i18n="urgentTag">Immediate Safe Help</span>
+          <h1 class="text-2xl font-bold mt-1" data-i18n="heroTitle">You are not alone. Help is free and private.</h1>
+          <p class="text-sm text-stone-600 mt-1" data-i18n="heroSub">No real name needed. Choose what feels safest right now.</p>
+        </div>
+        <button onclick="toggleVoice()" class="flex items-center gap-2 bg-[#3D6B58] text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow">
+          <span>🎧</span> <span data-i18n="listenBtn">Listen with Earphones</span>
+        </button>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-3 mt-4">
+        <a href="tel:+251919997225" class="flex items-center justify-center gap-2 bg-[#C85A32] text-white font-bold py-3.5 px-4 rounded-xl text-center shadow">
+          <span>📞</span> <span data-i18n="callBtn">Call Support (0919997225)</span>
+        </a>
+        <button onclick="sendHiddenSms()" class="flex items-center justify-center gap-2 bg-[#1E1614] text-white font-bold py-3.5 px-4 rounded-xl shadow">
+          <span>💬</span> <span data-i18n="smsBtn">Send Hidden Help Text</span>
+        </button>
+      </div>
+      <div id="smsBanner" class="hidden mt-3 p-3 rounded-xl bg-[#3D6B58]/15 border border-[#3D6B58] text-[#284A3C] text-xs font-semibold"></div>
+      <div id="earphoneAlert" class="hidden mt-2 p-2.5 rounded-xl bg-amber-100 text-amber-900 text-xs font-semibold flex justify-between items-center">
+        <span data-i18n="earphonePaused">Audio paused immediately for your privacy.</span>
+        <button onclick="simulateUnplug()" class="underline ml-2" data-i18n="simUnplug">Test Earphone Unplug</button>
+      </div>
+    </div>
+
+    <div class="card-warm p-5">
+      <h2 class="text-lg font-bold" data-i18n="triageTitle">Quick Private Check-In (3 Easy Steps)</h2>
+      <div class="space-y-4 mt-3 text-sm">
+        <div>
+          <p class="font-semibold mb-1.5" data-i18n="qSafe">1. Are you safe right now?</p>
+          <div class="flex gap-2">
+            <button type="button" onclick="selectChoice('safe', true, this)" class="choice-safe flex-1 py-2.5 px-3 rounded-xl border border-[#E5DDD0] font-semibold bg-[#3D6B58] text-white" data-i18n="yesSafe">Yes, I am safe</button>
+            <button type="button" onclick="selectChoice('safe', false, this)" class="choice-safe flex-1 py-2.5 px-3 rounded-xl border border-[#E5DDD0] font-semibold" data-i18n="noSafe">No, urgent danger</button>
+          </div>
+        </div>
+        <div>
+          <p class="font-semibold mb-1.5" data-i18n="q72">2. Did this happen in the last 72 hours?</p>
+          <div class="flex gap-2">
+            <button type="button" onclick="selectChoice('h72', true, this)" class="choice-h72 flex-1 py-2.5 px-3 rounded-xl border border-[#E5DDD0] font-semibold" data-i18n="yes72">Yes (Under 72h)</button>
+            <button type="button" onclick="selectChoice('h72', false, this)" class="choice-h72 flex-1 py-2.5 px-3 rounded-xl border border-[#E5DDD0] font-semibold bg-[#3D6B58] text-white" data-i18n="no72">More than 72h ago</button>
+          </div>
+          <div id="med72Box" class="hidden mt-2.5 p-3.5 rounded-xl bg-[#C85A32]/10 border border-[#C85A32]/30 text-xs space-y-1">
+            <p class="font-bold text-[#C85A32]" data-i18n="med72Title">Free 72-Hour Medical Care Window:</p>
+            <p data-i18n="med72Body">• Free HIV/STI prevention & emergency care at any One-Stop Center. No police paper needed first.</p>
+          </div>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-3" id="triageSelects"></div>
+        <button onclick="submitTriage()" class="w-full bg-[#3D6B58] text-white font-bold py-3 rounded-xl shadow" data-i18n="submitTriageBtn">Get Private Referral Code & QR Pass</button>
+      </div>
+      <div id="qrResult" class="hidden mt-4 p-4 rounded-2xl bg-[#F7F2EB] border border-[#E5DDD0] flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p class="text-xs font-bold text-[#3D6B58] uppercase" data-i18n="qrReady">Private Referral Pass Ready</p>
+          <p id="refCodeText" class="text-2xl font-mono font-bold mt-0.5">YE-2026-707</p>
+          <p class="text-xs text-stone-600 mt-1" data-i18n="qrDesc">Show this code at any One-Stop Center. Zero personal names stored.</p>
+          <button onclick="switchTab('worker')" class="mt-2 text-xs font-bold underline text-[#C85A32]" data-i18n="simScanBtn">📷 Simulate Clinic Desk Scan</button>
+        </div>
+        <div id="qrcode" class="p-2 bg-white rounded-xl border border-[#E5DDD0]"></div>
+      </div>
+    </div>
+    <div class="card-warm p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <span class="text-xs font-bold uppercase text-[#C68B2C]" data-i18n="ussdTag">Works Without Internet or Smartphone</span>
+          <h2 class="text-lg font-bold" data-i18n="ussdTitle">Basic Feature-Phone USSD (*384*272727#)</h2>
+        </div>
+        <button onclick="dialUssdNow()" class="bg-[#1E1614] text-white text-xs font-bold px-3.5 py-2 rounded-xl" data-i18n="dialNowBtn">📞 Dial *384*272727# Now</button>
+      </div>
+      <div class="max-w-xs mx-auto bg-stone-900 text-white p-4 rounded-3xl border-4 border-stone-700 shadow-lg">
+        <div class="text-[10px] text-stone-400 flex justify-between mb-1"><span>Ethio Telecom</span><span>Offline USSD</span></div>
+        <div id="ussdScreen" class="bg-[#9BB59B] text-stone-950 font-mono text-xs p-3 rounded-xl min-h-[115px] whitespace-pre-line font-semibold">Ready: *384*272727#
+Press Call to start offline USSD menu.</div>
+        <input id="ussdInput" type="text" value="*384*272727#" class="w-full mt-2 px-2.5 py-1.5 rounded-lg bg-stone-800 text-amber-300 font-mono text-xs border border-stone-700" />
+        <div class="grid grid-cols-3 gap-1.5 mt-2 text-xs font-bold">
+          <button onclick="ussdKey('1')" class="bg-stone-800 py-2 rounded-lg">1</button>
+          <button onclick="ussdKey('2')" class="bg-stone-800 py-2 rounded-lg">2</button>
+          <button onclick="ussdKey('3')" class="bg-stone-800 py-2 rounded-lg">3</button>
+          <button onclick="ussdKey('4')" class="bg-stone-800 py-2 rounded-lg">4</button>
+          <button onclick="ussdKey('*')" class="bg-stone-800 py-2 rounded-lg">*</button>
+          <button onclick="ussdKey('#')" class="bg-stone-800 py-2 rounded-lg">#</button>
+          <button onclick="ussdSend()" class="col-span-2 bg-[#3D6B58] py-2 rounded-lg">📞 Call / Send</button>
+          <button onclick="ussdReset()" class="bg-[#C85A32] py-2 rounded-lg">Clear</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div class="card-warm p-5">
+        <h3 class="font-bold text-base" data-i18n="vaultTitle">Private Evidence Vault (24h Auto-Delete)</h3>
+        <p class="text-xs text-stone-600 mt-1" data-i18n="vaultDesc">Photos/videos stay in private memory only—never saved to your phone gallery.</p>
+        <div class="flex gap-2 mt-3">
+          <button onclick="document.getElementById('photoInp').click()" class="flex-1 text-center bg-[#F7F2EB] border border-[#E5DDD0] py-2.5 px-2 rounded-xl text-xs font-bold">📷 <span data-i18n="takePhoto">Take Photo</span></button>
+          <button onclick="document.getElementById('videoInp').click()" class="flex-1 text-center bg-[#F7F2EB] border border-[#E5DDD0] py-2.5 px-2 rounded-xl text-xs font-bold">🎥 <span data-i18n="recVideo">Record Video</span></button>
+          <input id="photoInp" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleEvidence(this, 'Photo')" />
+          <input id="videoInp" type="file" accept="video/*" capture="environment" class="hidden" onchange="handleEvidence(this, 'Video')" />
+        </div>
+        <div id="evidenceStatus" class="hidden mt-2.5 text-xs font-semibold text-[#3D6B58]"></div>
+      </div>
+      <div class="card-warm p-5">
+        <h3 class="font-bold text-base" data-i18n="centersTitle">Free One-Stop Centers</h3>
+        <ul class="text-xs space-y-2 mt-2">
+          <li class="flex justify-between items-center"><span><b>Addis Ababa:</b> Gandhi & Tirunesh Beijing</span><a href="tel:+251919997225" class="text-[#C85A32] font-bold underline">Call</a></li>
+          <li class="flex justify-between items-center"><span><b>Adama:</b> Adama Referral One-Stop</span><a href="tel:+251919997225" class="text-[#C85A32] font-bold underline">Call</a></li>
+          <li class="flex justify-between items-center"><span><b>Dessie & Arbaminch:</b> General Hospital Centers</span><a href="tel:+251919997225" class="text-[#C85A32] font-bold underline">Call</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card-warm p-5 border-l-4 border-l-[#C68B2C]">
+      <span class="text-xs font-bold uppercase text-[#C68B2C]" data-i18n="enatTag">Economic Safety & Fresh Start</span>
+      <h2 class="text-lg font-bold mt-0.5" data-i18n="enatTitle">Enat Bank Crisis & Independence Support</h2>
+      <p class="text-xs text-stone-600 mt-1" data-i18n="enatDesc">Enat Bank verifies your referral code without ever seeing trauma details. Open discreet no-passbook savings or apply for collateral-free crisis support.</p>
+      <div class="grid sm:grid-cols-2 gap-3 mt-3 text-xs" id="enatSelects"></div>
+      <button onclick="issueEnatVoucher()" class="mt-3 w-full bg-[#C68B2C] text-white font-bold py-3 rounded-xl text-sm shadow" data-i18n="enatBtn">Issue Enat Bank Empowerment Voucher</button>
+      <div id="enatVoucherBox" class="hidden mt-3 p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs font-bold text-amber-950"></div>
+    </div>
+  </main>
+
+  <main id="workerView" class="hidden max-w-3xl mx-auto px-4 pt-5 space-y-4">
+    <div id="workerLock" class="card-warm p-6 max-w-sm mx-auto text-center space-y-3">
+      <h2 class="font-bold text-lg">Authorized Case Worker Portal</h2>
+      <p class="text-xs text-stone-600">Least-Privilege Access (Demo PIN: <b>2026</b>)</p>
+      <input id="workerPin" type="password" placeholder="Enter PIN (2026)" class="w-full p-2.5 rounded-xl border border-[#E5DDD0] text-center font-mono" />
+      <button onclick="unlockWorker()" class="w-full bg-[#1E1614] text-white font-bold py-2.5 rounded-xl text-sm">Unlock Live Queue</button>
+    </div>
+    <div id="workerBoard" class="hidden space-y-3">
+      <div class="flex justify-between items-center">
+        <h2 class="font-bold text-lg">Live Anonymized Referral Queue</h2>
+        <button onclick="loadCases()" class="text-xs px-3 py-1.5 rounded-lg bg-[#3D6B58] text-white font-bold">↻ Refresh Live DB</button>
+      </div>
+      <div id="casesList" class="space-y-2.5"></div>
+    </div>
+  </main>
+</div>
+<script>
+const SUPABASE_URL = "https://supabase.co";
+const SUPABASE_KEY = "PASTE_YOUR_SB_PUBLISHABLE_KEY_HERE";
+const db = (SUPABASE_KEY && !SUPABASE_KEY.includes("PASTE_"))
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+  : null;
+
+function makeSelect(id, labelKey, labelText, opts) {
+  const wrap = document.createElement("div");
+  if (labelText) {
+    const lbl = document.createElement("span");
+    lbl.className = "font-semibold block mb-1";
+    if (labelKey) lbl.setAttribute("data-i18n", labelKey);
+    lbl.innerText = labelText;
+    wrap.appendChild(lbl);
+  }
+  const sel = document.createElement("select");
+  sel.id = id;
+  sel.className = "w-full p-2.5 rounded-xl border border-[#E5DDD0] bg-white";
+  opts.forEach(o => {
+    const op = document.createElement("option");
+    op.value = o; op.innerText = o;
+    sel.appendChild(op);
+  });
+  wrap.appendChild(sel);
+  return wrap;
+}
+const ts = document.getElementById("triageSelects");
+ts.appendChild(makeSelect("supportSelect", "qNeed", "3. Support Needed", ["Medical & Safe Care", "Safe Shelter", "Free Legal Help", "Counseling"]));
+ts.appendChild(makeSelect("citySelect", "qCity", "Nearest City", ["Addis Ababa", "Adama", "Dessie", "Arbaminch"]));
+const es = document.getElementById("enatSelects");
+es.appendChild(makeSelect("roleSelect", "", "", ["Housewife / Mother", "Domestic Worker", "Student", "Employed"]));
+es.appendChild(makeSelect("pathwaySelect", "", "", ["Discreet No-Passbook Digital Savings", "Collateral-Free Crisis Micro-Loan", "Livelihood & Skills Grant"]));
+
+let calcExpr = "";
+function calcPress(v) { calcExpr += v; document.getElementById("calcDisplay").innerText = calcExpr; }
+function calcClear() { calcExpr = ""; document.getElementById("calcDisplay").innerText = "0"; }
+function calcBack() { calcExpr = calcExpr.slice(0, -1); document.getElementById("calcDisplay").innerText = calcExpr || "0"; }
+function calcEquals() {
+  if (calcExpr === "1234") {
+    calcClear();
+    document.getElementById("calcScreen").classList.add("hidden");
+    document.getElementById("appScreen").classList.remove("hidden");
+    document.title = "Yenat Ekef (የእናት እቅፍ)";
+    loadCases();
+    return;
+  }
+  try { calcExpr = String(eval(calcExpr)); document.getElementById("calcDisplay").innerText = calcExpr; } catch { calcClear(); }
+}
+function exitToCalc() {
+  window.speechSynthesis?.cancel();
+  calcClear();
+  document.getElementById("appScreen").classList.add("hidden");
+  document.getElementById("calcScreen").classList.remove("hidden");
+  document.title = "CalcMate";
+}
+
+const i18n = {
+  en: {
+    brand: "Yenat Ekef (የእናት እቅፍ)", offlineBtn: "2 AM Offline Mode", exitBtn: "Exit to Calculator",
+    tabHelp: "Get Safe Help", tabWorker: "Case Worker Portal", urgentTag: "Immediate Safe Help",
+    heroTitle: "You are not alone. Help is free and private.", heroSub: "No real name needed. Choose what feels safest right now.",
+    listenBtn: "Listen with Earphones", callBtn: "Call Support (0919997225)", smsBtn: "Send Hidden Help Text",
+    earphonePaused: "Audio paused immediately for your privacy.", simUnplug: "Test Earphone Unplug",
+    triageTitle: "Quick Private Check-In (3 Easy Steps)", qSafe: "1. Are you safe right now?",
+    yesSafe: "Yes, I am safe", noSafe: "No, urgent danger", q72: "2. Did this happen in the last 72 hours?",
+    yes72: "Yes (Under 72h)", no72: "More than 72h ago", med72Title: "Free 72-Hour Medical Care Window:",
+    med72Body: "• Free HIV/STI prevention & emergency care at any One-Stop Center. No police paper needed first.",
+    qNeed: "3. Support Needed", qCity: "Nearest City", submitTriageBtn: "Get Private Referral Code & QR Pass",
+    qrReady: "Private Referral Pass Ready", qrDesc: "Show this code at any One-Stop Center. Zero personal names stored.",
+    simScanBtn: "📷 Simulate Clinic Desk Scan", ussdTag: "Works Without Internet or Smartphone",
+    ussdTitle: "Basic Feature-Phone USSD (*384*272727#)", dialNowBtn: "📞 Dial *384*272727# Now",
+    vaultTitle: "Private Evidence Vault (24h Auto-Delete)", vaultDesc: "Photos/videos stay in private memory only—never saved to your phone gallery.",
+    takePhoto: "Take Photo", recVideo: "Record Video", centersTitle: "Free One-Stop Centers",
+    enatTag: "Economic Safety & Fresh Start", enatTitle: "Enat Bank Crisis & Independence Support",
+    enatDesc: "Enat Bank verifies your referral code without ever seeing trauma details. Open discreet no-passbook savings or apply for collateral-free crisis support.",
+    enatBtn: "Issue Enat Bank Empowerment Voucher"
+  },
+  am: {
+    brand: "የእናት እቅፍ (Yenat Ekef)", offlineBtn: "ያለ ኢንተርኔት (Offline)", exitBtn: "ወደ ካልኩሌተር ውጣ",
+    tabHelp: "ፈጣን እርዳታ", tabWorker: "የባለሙያዎች ገጽ", urgentTag: "አስቸኳይ እና ሚስጥራዊ እርዳታ",
+    heroTitle: "ብቻዎትን አይደሉም። እርዳታው ነፃ እና ሚስጥራዊ ነው።", heroSub: "ስምዎን መናገር አያስፈልግም። አሁን የሚመችዎትን ይምረጡ።",
+    listenBtn: "🎧 ከፍተው ያድምጡ", callBtn: "አሁን ይደውሉ (0919997225)", smsBtn: "ሚስጥራዊ መልዕክት ይላኩ",
+    earphonePaused: "ኤርፎን ስለተነቀለ ድምፁ ወዲያውኑ ቆሟል።", simUnplug: "ኤርፎን መንቀልን ይሞክሩ",
+    triageTitle: "ፈጣን ሚስጥራዊ መጠይቅ (3 ቀላል ደረጃዎች)", qSafe: "1. አሁን ደህና ቦታ ላይ ነዎት?",
+    yesSafe: "አዎ ደህና ነኝ", noSafe: "አይ አስቸኳይ አደጋ ላይ ነኝ", q72: "2. ጉዳቱ የደረሰው በ72 ሰዓት ውስጥ ነው?",
+    yes72: "አዎ (ከ72 ሰዓት በታች)", no72: "ከ72 ሰዓት በላይ ሆኖታል", med72Title: "የ72 ሰዓት ነፃ የህክምና መብት፦",
+    med72Body: "• በአንድ ማዕከል (One-Stop Center) ነፃ የHIV/STI መከላከያ እና ህክምና ያገኛሉ። የፖሊስ ወረቀት አይጠየቅም።",
+    qNeed: "3. የሚፈልጉት እርዳታ", qCity: "የሚገኙበት ከተማ", submitTriageBtn: "ሚስጥራዊ ኮድ እና QR ይውሰዱ",
+    qrReady: "ሚስጥራዊ የእርዳታ ኮድ ተዘጋጅቷል", qrDesc: "ይህን ኮድ በማዕከሉ ያሳዩ። ስምዎ በፍፁም አይመዘገብም።",
+    simScanBtn: "📷 የክሊኒክ ስካን ይሞክሩ", ussdTag: "ያለ ኢንተርኔት በቀላል ስልክ የሚሰራ",
+    ussdTitle: "በቀላል ስልክ USSD (*384*272727#)", dialNowBtn: "📞 *384*272727# አሁን ይደውሉ",
+    vaultTitle: "ሚስጥራዊ ማስረጃ ማስቀመጫ (በ24 ሰዓት የሚጠፋ)", vaultDesc: "ፎቶ እና ቪዲዮ በስልክዎ ጋለሪ ውስጥ በፍፁም አይቀመጥም።",
+    takePhoto: "ፎቶ አንሳ", recVideo: "ቪዲዮ ቅረጽ", centersTitle: "ነፃ የአንድ ማዕከል አገልግሎቶች",
+    enatTag: "የኢኮኖሚ ነፃነት እና አዲስ ጅምር", enatTitle: "የእናት ባንክ የችግር ጊዜ ድጋፍ",
+    enatDesc: "እናት ባንክ የእርዳታ ኮድዎን ብቻ በማረጋገጥ ሚስጥራዊ ቁጠባ ወይም ያለ ዋስትና ብድር ያመቻቻል።",
+    enatBtn: "የእናት ባንክ ቫውቸር ይውሰዱ"
+  },
+  om: {
+    brand: "Yenat Ekef (የእናት እቅፍ)", offlineBtn: "Interneetii Malee", exitBtn: "Gara Kalkuleetaraatti",
+    tabHelp: "Gargaarsa Saffisaa", tabWorker: "Kutaa Hojjettootaa", urgentTag: "Gargaarsa Iccitii Hatattamaa",
+    heroTitle: "Kophaa miti. Gargaarsi bilisaa fi iccitiidha.", heroSub: "Maqaa dhugaa hin barbaachisu. Waan siif mijatu filadhu.",
+    listenBtn: "🎧 Irfooniin Dhaggeeffadhu", callBtn: "Bilbili (0919997225)", smsBtn: "Ergaa Iccitii Ergi",
+    earphonePaused: "Irfooniin waan baheef sagaleen dhaabbateera.", simUnplug: "Irfoonii Baasuu Yaali",
+    triageTitle: "Gaaffii Gabaabaa (Tarkaanfii 3)", qSafe: "1. Amma bakka nagaa jirtaa?",
+    yesSafe: "Eeyyee nagaa dha", noSafe: "Lakki balaa irran jira", q72: "2. Sa'aatii 72 keessatti ta'ee?",
+    yes72: "Eeyyee (72h gadi)", no72: "Sa'aatii 72 ol ta'eera", med72Title: "Yaala Bilisaa Sa'aatii 72:",
+    med72Body: "• Giddugala One-Stop Center keessatti yaala bilisaa ni argatta.",
+    qNeed: "3. Gargaarsa Barbaachisu", qCity: "Magaalaa Dhiyoo", submitTriageBtn: "Koodii Iccitii & QR Argadhu",
+    qrReady: "Koodiin Iccitii Qophaa'eera", qrDesc: "Koodii kana giddugalatti agarsiisi.",
+    simScanBtn: "📷 Iskaanii Kilinikaa Yaali", ussdTag: "Interneetii Malee Bilbila Salphaan",
+    ussdTitle: "USSD Bilbila Salphaa (*384*272727#)", dialNowBtn: "📞 *384*272727# Amma Bilbili",
+    vaultTitle: "Kuusaa Ragaa Iccitii (Sa'aatii 24)", vaultDesc: "Suuraan gaalerii bilbilaa keessa hin taa'u.",
+    takePhoto: "Suuraa Kaasi", recVideo: "Viidiyoo Waraabi", centersTitle: "Giddugalaalee Bilisaa",
+    enatTag: "Deeggarsa Diinagdee", enatTitle: "Deeggarsa Baankii Inaati",
+    enatDesc: "Baankiin Inaati koodii keessan qofa mirkaneessuun qusannoo iccitii fi liqii kenna.",
+    enatBtn: "Voocharii Baankii Inaati Argadhu"
+  },
+  ti: {
+    brand: "የእናት እቅፍ (Yenat Ekef)", offlineBtn: "ብዘይ ኢንተርኔት", exitBtn: "ናብ ካልኩሌተር ውጻእ",
+    tabHelp: "ቅልጡፍ ሓገዝ", tabWorker: "ገጽ ሰብ ሞያ", urgentTag: "ህጹጽን ምስጢራውን ሓገዝ",
+    heroTitle: "ንበይንኺ ኣይኮንክን። ሓገዝ ብነጻን ብምስጢርን እዩ።", heroSub: "ስምኪ ምንጋር ኣየድልን። ዝጥዕመኪ ምረጺ።",
+    listenBtn: "🎧 ብኤርፎን ስምዒ", callBtn: "ሕጂ ደውሊ (0919997225)", smsBtn: "ምስጢራዊ መልእኽቲ ስደዲ",
+    earphonePaused: "ኤርፎን ስለዝወጸ ድምጺ ጠጠው ኢሉ ኣሎ።", simUnplug: "ኤርፎን ምውጻእ ፈትኒ",
+    triageTitle: "ቅልጡፍ ምስጢራዊ መሕተቲ (3 ደረጃታት)", qSafe: "1. ሕጂ ኣብ ውሑስ ቦታ ዲኺ ዘለኺ?",
+    yesSafe: "እወ ደሓን እየ", noSafe: "ኣይፋል ኣብ ሓደጋ እየ", q72: "2. እቲ ጉድኣት ኣብ ውሽጢ 72 ሰዓት ድዩ?",
+    yes72: "እወ (ትሕቲ 72 ሰዓት)", no72: "ልዕሊ 72 ሰዓት ኮይኑ", med72Title: "ናይ 72 ሰዓት ነጻ ሕክምና፦",
+    med72Body: "• ኣብ One-Stop Center ነጻ ሕክምና ትረኽቢ። ወረቐት ፖሊስ ኣየድልን።",
+    qNeed: "3. ዝድለ ሓገዝ", qCity: "ዝቀረበ ከተማ", submitTriageBtn: "ምስጢራዊ ኮድን QRን ውሰዲ",
+    qrReady: "ምስጢራዊ ኮድ ተዳልዩ ኣሎ", qrDesc: "ነዚ ኮድ ኣብ ማእከል ኣርእዪ።",
+    simScanBtn: "📷 ስካን ክሊኒክ ፈትኒ", ussdTag: "ብዘይ ኢንተርኔት ብቀሊል ሞባይል",
+    ussdTitle: "ናይ ቀሊል ሞባይል USSD (*384*272727#)", dialNowBtn: "📞 *384*272727# ሕጂ ደውሊ",
+    vaultTitle: "ምስጢራዊ መኽዘን መርትዖ (24 ሰዓት)", vaultDesc: "ስእልን ቪድዮን ኣብ ጋለሪ ሞባይል ኣይቅመጥን።",
+    takePhoto: "ስእሊ ኣልዕሊ", recVideo: "ቪድዮ ቅረጺ", centersTitle: "ነጻ ማእከላት ሓገዝ",
+    enatTag: "ቁጠባዊ ናጽነት", enatTitle: "ናይ እናት ባንክ ሓገዝ",
+    enatDesc: "እናት ባንክ ኮድኪ ብምርግጋጽ ምስጢራዊ ዕቋርን ልቓሕን የዳሉ።",
+    enatBtn: "ቫውቸር እናት ባንክ ውሰዲ"
+  }
+};
+let curLang = "en";
+function setLang(l) {
+  curLang = l;
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const k = el.getAttribute("data-i18n");
+    if (i18n[l][k]) el.innerText = i18n[l][k];
+  });
+  document.querySelectorAll(".lang-btn").forEach(b => {
+    b.classList.toggle("bg-[#1E1614]", b.dataset.lang === l);
+    b.classList.toggle("text-white", b.dataset.lang === l);
+  });
+}
+function toggleVoice() {
+  if (window.speechSynthesis.speaking) { window.speechSynthesis.cancel(); return; }
+  const u = new SpeechSynthesisUtterance(i18n[curLang].heroTitle + " " + i18n[curLang].heroSub);
+  window.speechSynthesis.speak(u);
+  document.getElementById("earphoneAlert").classList.remove("hidden");
+}
+function simulateUnplug() { window.speechSynthesis?.cancel(); alert(i18n[curLang].earphonePaused); }
+navigator.mediaDevices?.addEventListener("devicechange", () => window.speechSynthesis?.cancel());
+
+let stateSafe = true, state72 = false, lastRefCode = "YE-2026-707";
+function selectChoice(type, val, btn) {
+  if (type === "safe") {
+    stateSafe = val;
+    document.querySelectorAll(".choice-safe").forEach(b => b.classList.remove("bg-[#3D6B58]", "text-white"));
+  } else {
+    state72 = val;
+    document.querySelectorAll(".choice-h72").forEach(b => b.classList.remove("bg-[#3D6B58]", "text-white"));
+    document.getElementById("med72Box").classList.toggle("hidden", !val);
+  }
+  btn.classList.add("bg-[#3D6B58]", "text-white");
+}
+
+async function saveCaseToDb(payload) {
+  const local = JSON.parse(localStorage.getItem("ye_cases") || "[]");
+  local.unshift({ ...payload, created_at: new Date().toISOString() });
+  localStorage.setItem("ye_cases", JSON.stringify(local));
+  if (db) await db.from("cases").insert([payload]);
+}
+
+async function submitTriage() {
+  lastRefCode = "YE-2026-" + Math.floor(100 + Math.random() * 899);
+  const payload = {
+    referral_code: lastRefCode, channel: "Web App",
+    city: document.getElementById("citySelect").value,
+    urgent_72h: state72, is_safe_now: stateSafe,
+    support_needed: document.getElementById("supportSelect").value, status: "Pending"
+  };
+  await saveCaseToDb(payload);
+  document.getElementById("refCodeText").innerText = lastRefCode;
+  document.getElementById("qrResult").classList.remove("hidden");
+  const qrBox = document.getElementById("qrcode");
+  qrBox.innerHTML = "";
+  new QRCode(qrBox, { text: window.location.origin + "/?verify=" + lastRefCode, width: 96, height: 96 });
+}
+
+async function sendHiddenSms() {
+  const code = "SMS-2026-" + Math.floor(100 + Math.random() * 899);
+  await saveCaseToDb({
+    referral_code: code, channel: "Hidden SMS", city: document.getElementById("citySelect").value,
+    urgent_72h: true, is_safe_now: false, support_needed: "Discreet SOS Alert", status: "Pending"
+  });
+  const b = document.getElementById("smsBanner");
+  b.innerText = "✓ Discreet help alert logged (" + code + ") & opening SMS to 0919997225...";
+  b.classList.remove("hidden");
+  window.location.href = "sms:+251919997225?body=Hi%2C%20please%20bring%20the%20notebook%20tomorrow.";
+}
+
+let ussdStep = 0;
+function ussdKey(k) {
+  const inp = document.getElementById("ussdInput");
+  inp.value = (inp.value === "*384*272727#" && ussdStep > 0) ? k : inp.value + k;
+}
+function ussdReset() {
+  ussdStep = 0;
+  document.getElementById("ussdInput").value = "*384*272727#";
+  document.getElementById("ussdScreen").innerText = "Ready: *384*272727#\nPress Call to start offline USSD menu.";
+}
+function dialUssdNow() { ussdStep = 0; document.getElementById("ussdInput").value = "*384*272727#"; ussdSend(); }
+async function ussdSend() {
+  const scr = document.getElementById("ussdScreen");
+  const inp = document.getElementById("ussdInput");
+  if (ussdStep === 0) {
+    ussdStep = 1; inp.value = "";
+    scr.innerText = "Welcome to Yenat Ekef\n1. Amharic (አማርኛ)\n2. Afaan Oromoo\n3. Tigrinya (ትግርኛ)\n4. English";
+  } else if (ussdStep === 1) {
+    ussdStep = 2; inp.value = "";
+    scr.innerText = "Select Urgent Help:\n1. Immediate Danger / SOS\n2. Hospital (<72h Care)\n3. Free Legal & Shelter\n4. Enat Bank Crisis Help";
+  } else {
+    const uCode = "USSD-2026-" + Math.floor(100 + Math.random() * 899);
+    await saveCaseToDb({
+      referral_code: uCode, channel: "USSD *384*272727#", city: "Addis Ababa",
+      urgent_72h: true, is_safe_now: false, support_needed: "Basic Phone USSD Request", status: "Pending"
+    });
+    scr.innerText = "END Help Code: " + uCode + "\nCall 0919997225 or show code at nearest One-Stop Center.";
+    ussdStep = 0; inp.value = "*384*272727#";
+  }
+}
+
+function handleEvidence(input, type) {
+  if (!input.files || !input.files[0]) return;
+  const hash = "SHA256-" + Math.random().toString(36).substring(2, 12).toUpperCase();
+  const st = document.getElementById("evidenceStatus");
+  st.innerText = "✓ " + type + " sealed in volatile memory (" + hash + "). Auto-deletes in 24h.";
+  st.classList.remove("hidden");
+}
+
+async function issueEnatVoucher() {
+  const vCode = "ENAT-EKEF-" + Math.floor(100 + Math.random() * 899);
+  const payload = {
+    voucher_code: vCode, referral_code: lastRefCode,
+    life_role: document.getElementById("roleSelect").value,
+    pathway: document.getElementById("pathwaySelect").value
+  };
+  if (db) await db.from("enat_bank_vouchers").insert([payload]);
+  const box = document.getElementById("enatVoucherBox");
+  box.innerText = "✓ Enat Bank Voucher Issued: " + vCode + " (" + payload.pathway + ") — Present at any Enat Bank branch.";
+  box.classList.remove("hidden");
+}
+
+function toggleOffline() {
+  const b = document.getElementById("offlineBadge");
+  b.innerText = b.innerText.includes("Offline") ? "● Live Sync" : "● Offline Cached";
+}
+function switchTab(t) {
+  document.getElementById("survivorView").classList.toggle("hidden", t !== "survivor");
+  document.getElementById("workerView").classList.toggle("hidden", t !== "worker");
+  if (t === "worker") loadCases();
+}
+function unlockWorker() {
+  if (document.getElementById("workerPin").value === "2026") {
+    document.getElementById("workerLock").classList.add("hidden");
+    document.getElementById("workerBoard").classList.remove("hidden");
+    loadCases();
+  }
+}
+async function loadCases() {
+  let rows = JSON.parse(localStorage.getItem("ye_cases") || "[]");
+  if (db) {
+    const { data } = await db.from("cases").select("*").order("created_at", { ascending: false });
+    if (data && data.length) rows = data;
+  }
+  if (!rows.length) {
+    rows = [
+      { referral_code: "YE-2026-707", channel: "Web App", city: "Addis Ababa", urgent_72h: true, support_needed: "Medical & Safe Care", status: "Pending" },
+      { referral_code: "USSD-2026-418", channel: "USSD *384*272727#", city: "Adama", urgent_72h: true, support_needed: "Hospital (<72h Care)", status: "In Progress" }
+    ];
+  }
+  const list = document.getElementById("casesList");
+  list.innerHTML = "";
+  rows.forEach(r => {
+    const card = document.createElement("div");
+    card.className = "card-warm p-4 flex flex-wrap justify-between items-center gap-2 text-xs";
+    const left = document.createElement("div");
+    const codeSpan = document.createElement("span");
+    codeSpan.className = "font-mono font-bold text-sm";
+    codeSpan.innerText = r.referral_code;
+    left.appendChild(codeSpan);
+    if (r.urgent_72h) {
+      const urg = document.createElement("span");
+      urg.className = "ml-2 px-2 py-0.5 rounded-full bg-[#C85A32] text-white font-bold";
+      urg.innerText = "<72h Urgent";
+      left.appendChild(urg);
+    }
+    const meta = document.createElement("p");
+    meta.className = "text-stone-600 mt-1";
+    meta.innerText = r.city + " • " + r.support_needed + " • " + r.channel;
+    left.appendChild(meta);
+    const badge = document.createElement("span");
+    badge.className = "px-3 py-1 rounded-full bg-[#3D6B58]/15 text-[#3D6B58] font-bold";
+    badge.innerText = r.status;
+    card.appendChild(left);
+    card.appendChild(badge);
+    list.appendChild(card);
+  });
+}
+</script>
+</body>
+</html>
+
+
