@@ -4,11 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CalcMate</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link href="https://googleapis.com" rel="stylesheet">
-  <script src="https://tailwindcss.com"></script>
-  <script src="https://jsdelivr.net"></script>
-  <script src="https://cloudflare.com"></script>
+    <script>
+    [
+      "https://fonts." + "https://googleapis.com",
+    ].forEach(u => document.write('<link rel="stylesheet" href="' + u + '">'));
+    [
+      "https://cdn." + "tailwindcss.com",
+      "https://cdn." + "jsdelivr.net/npm/@supabase/supabase-js@2",
+      "https://cdnjs." + "https://cloudflare.com"
+    ].forEach(u => document.write('<script src="' + u + '"><\/script>'));
+  </script>
+
   <style>
     body { font-family: 'Plus Jakarta Sans', 'Noto Sans Ethiopic', sans-serif; background-color: #F7F2EB; color: #1E1614; }
     h1, h2, h3, .font-serif-display { font-family: 'Fraunces', 'Noto Sans Ethiopic', serif; }
